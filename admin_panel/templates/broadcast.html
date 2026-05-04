@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="grid-2">
+    <div class="card">
+        <h2>Yangi Broadcast Yuborish</h2>
+        <textarea id="b_msg" rows="6" placeholder="Xabar matni (MarkdownV2)"></textarea>
+        <button class="btn" onclick="sendBroadcast()">Yuborish</button>
+    </div>
+    <div class="card">
+        <h2>So'nggi Broadcastlar</h2>
+        <table>
+            <tr>
+                <th>Vaqt</th>
+                <th>Xabar</th>
+                <th>Sent</th>
+                <th>Failed</th>
+            </tr>
+            {% for b in broadcasts %}
+            <tr>
+                <td>{{ b[4].split('.')[0] if b[4] else '' }}</td>
+                <td>{{ b[1][:20] }}...</td>
+                <td>{{ b[2] }}</td>
+                <td>{{ b[3] }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+<script>
+    async function sendBroadcast() {
+        const msg = document.getElementById('b_msg').value;
+        if(!msg) return alert('Xabar kiriting');
+        if(confirm('Rostdan ham hammaga yubormoqchimisiz?')) {
+            const formData = new FormData();
+            formData.append('message', msg);
+            await apiFetch('/broadcast', { method: 'POST', body: formData });
+            alert('Queued for sending!');
+            location.reload();
+        }
+    }
+</script>
+{% endblock %}

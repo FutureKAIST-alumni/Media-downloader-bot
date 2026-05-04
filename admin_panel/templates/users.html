@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h2>Foydalanuvchilar</h2>
+    <div style="overflow-x:auto;">
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Name</th>
+                <th>Lang</th>
+                <th>Joined</th>
+                <th>DLs</th>
+                <th>AI</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            {% for u in users %}
+            <tr>
+                <td>{{ u[0] }}</td>
+                <td>{{ u[1] }}</td>
+                <td>{{ u[2] }} {{ u[3] or '' }}</td>
+                <td>{{ u[4] }}</td>
+                <td>{{ u[5].split('.')[0] if u[5] else '' }}</td>
+                <td>{{ u[6] }}</td>
+                <td>{{ u[7] }}</td>
+                <td>{{ '🔴 Banned' if u[8] else '✅ Faol' }}</td>
+                <td>
+                    {% if u[8] %}
+                    <button class="btn btn-danger" onclick="unban('{{ u[0] }}')">Unban</button>
+                    {% else %}
+                    <button class="btn btn-danger" onclick="ban('{{ u[0] }}')">Ban</button>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+<script>
+    async function ban(id) {
+        if(confirm('Are you sure you want to ban this user?')) {
+            const formData = new FormData();
+            formData.append('user_id', id);
+            await apiFetch('/ban', { method: 'POST', body: formData });
+            location.reload();
+        }
+    }
+    async function unban(id) {
+        const formData = new FormData();
+        formData.append('user_id', id);
+        await apiFetch('/unban', { method: 'POST', body: formData });
+        location.reload();
+    }
+</script>
+{% endblock %}

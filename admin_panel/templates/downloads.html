@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h2>Yuklamalar (Downloads)</h2>
+    <div style="overflow-x:auto;">
+        <table>
+            <tr>
+                <th>User</th>
+                <th>Platform</th>
+                <th>Format</th>
+                <th>Size (MB)</th>
+                <th>Title</th>
+                <th>Time</th>
+                <th>Status</th>
+            </tr>
+            {% for d in downloads %}
+            <tr>
+                <td>{{ d[0] }}</td>
+                <td>{{ d[1] }}</td>
+                <td>{{ d[2] }}</td>
+                <td>{{ ((d[3] or 0)/1024/1024)|round(1) }}</td>
+                <td>{{ d[4][:30] }}...</td>
+                <td>{{ d[5].split('.')[0] if d[5] else '' }}</td>
+                <td>{{ '✅' if d[6] else '❌' }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+{% endblock %}

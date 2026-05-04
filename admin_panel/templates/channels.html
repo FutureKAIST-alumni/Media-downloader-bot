@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="grid-2">
+    <div class="card">
+        <h2>Kanallar ro'yxati</h2>
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Link</th>
+                <th>Active</th>
+                <th>Actions</th>
+            </tr>
+            {% for c in channels %}
+            <tr>
+                <td>{{ c[1] }}</td>
+                <td>{{ c[2] }}</td>
+                <td><a href="{{ c[3] }}" target="_blank">Link</a></td>
+                <td>{{ '🟢' if c[4] else '🔴' }}</td>
+                <td>
+                    <button class="btn btn-danger" onclick="delChannel('{{ c[1] }}')">Del</button>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    <div class="card">
+        <h2>Yangi Kanal Qo'shish</h2>
+        <input type="text" id="c_id" placeholder="Channel ID (e.g. -100123...)">
+        <input type="text" id="c_name" placeholder="Display Name">
+        <input type="text" id="c_link" placeholder="Invite Link (https://t.me/...)">
+        <button class="btn" onclick="addChannel()">Qo'shish</button>
+    </div>
+</div>
+
+<script>
+    async function addChannel() {
+        const formData = new FormData();
+        formData.append('channel_id', document.getElementById('c_id').value);
+        formData.append('name', document.getElementById('c_name').value);
+        formData.append('invite_link', document.getElementById('c_link').value);
+        await apiFetch('/channels', { method: 'POST', body: formData });
+        location.reload();
+    }
+    async function delChannel(id) {
+        if(confirm('Are you sure?')) {
+            const formData = new FormData();
+            formData.append('channel_id', id);
+            await apiFetch('/channels/delete', { method: 'POST', body: formData });
+            location.reload();
+        }
+    }
+</script>
+{% endblock %}

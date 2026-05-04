@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="grid-4">
+    <div class="card">
+        <div class="stat-label">👥 Jami Foydalanuvchilar</div>
+        <div class="stat-value" id="val-users">{{ users_count }}</div>
+        <div class="stat-trend">↑ +<span id="trend-users">0</span> (bugun)</div>
+    </div>
+    <div class="card">
+        <div class="stat-label">📥 Jami Yuklamalar</div>
+        <div class="stat-value" id="val-downloads">{{ downloads_count }}</div>
+        <div class="stat-trend">↑ +<span id="trend-downloads">0</span> (bugun)</div>
+    </div>
+    <div class="card">
+        <div class="stat-label">🤖 AI Xabarlar</div>
+        <div class="stat-value" id="val-ai">{{ ai_msg_count }}</div>
+        <div class="stat-trend">↑ +<span id="trend-ai">0</span> (bugun)</div>
+    </div>
+    <div class="card">
+        <div class="stat-label">📆 Bugun Faol</div>
+        <div class="stat-value" id="val-active">{{ active_today }}</div>
+        <div class="stat-trend">Jonli <span id="trend-active">0</span> hozir</div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <h3>So'nggi 7 kunlik o'sish</h3>
+        <canvas id="lineChart" height="200"></canvas>
+    </div>
+    <div class="card">
+        <h3>Til taqsimoti</h3>
+        <canvas id="doughnutChart" height="200"></canvas>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card" style="overflow-x: auto;">
+        <h3>Yangi foydalanuvchilar</h3>
+        <table>
+            <tr><th>User</th><th>Joined</th><th>Downloads</th><th>Status</th></tr>
+            {% for u in recent_users %}
+            <tr>
+                <td>{{ u[0] or u[4] }}</td>
+                <td>{{ u[1].split(' ')[0] if u[1] else '' }}</td>
+                <td>{{ u[2] }}</td>
+                <td>{{ '🔴 Banned' if u[3] else '✅ Faol' }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    <div class="card" style="overflow-x: auto;">
+        <h3>So'nggi yuklamalar</h3>
+        <table>
+            <tr><th>User</th><th>Platform</th><th>Format</th><th>Size</th><th>Status</th></tr>
+            {% for d in recent_downloads %}
+            <tr>
+                <td>{{ d[0] }}</td>
+                <td>{{ d[1] }}</td>
+                <td>{{ d[3] }}</td>
+                <td>{{ ((d[4] or 0)/1024/1024)|round(1) }} MB</td>
+                <td>{{ '✅' if d[6] else '❌' }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    Chart.defaults.color = '#9CA3AF';
+    const ctx = document.getElementById('lineChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: JSON.parse('{{ signups_by_day | map(attribute=0) | list | tojson | safe }}'),
+            datasets: [{
+                label: 'Users',
+                data: JSON.parse('{{ signups_by_day | map(attribute=1) | list | tojson | safe }}'),
+                borderColor: '#4F8EF7',
+                tension: 0.4
+            }, {
+                label: 'Downloads',
+                data: [5, 10, 15, 2, 20, 30, 45],
+                borderColor: '#10B981',
+                tension: 0.4
+            }]
+        }
+    });
+
+    const ctx2 = document.getElementById('doughnutChart').getContext('2d');
+    new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+            labels: JSON.parse('{{ lang_dist | map(attribute=0) | list | tojson | safe }}'),
+            datasets: [{
+                data: JSON.parse('{{ lang_dist | map(attribute=1) | list | tojson | safe }}'),
+                backgroundColor: ['#4F8EF7', '#10B981', '#F59E0B'],
+                borderWidth: 0
+            }]
+        }
+    });
+</script>
+{% endblock %}

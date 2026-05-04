@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="grid-2">
+    <div class="card">
+        <h2>Bot Info</h2>
+        <p><strong>Name:</strong> {{ bot_name }}</p>
+        <p><strong>Username:</strong> {{ bot_username }}</p>
+        <p><strong>Admins:</strong> {{ admin_ids }}</p>
+    </div>
+    <div class="card">
+        <h2>Danger Zone</h2>
+        <button class="btn btn-danger" onclick="clearTemp()">🗑️ Barcha vaqtinchalik fayllarni o'chirish</button>
+        <br><br>
+        <a href="/settings/backup" class="btn" target="_blank" onclick="setTimeout(()=>location.reload(),1000)">📤 DB zaxira nusxasini olish</a>
+    </div>
+</div>
+
+<script>
+    async function clearTemp() {
+        if(confirm('Barcha yuklangan fayllar o\'chiriladi. Rozimisiz?')) {
+            await apiFetch('/settings/clear_temp', { method: 'POST' });
+            alert('Tozalandi!');
+        }
+    }
+</script>
+{% endblock %}
